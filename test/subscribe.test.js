@@ -7,6 +7,7 @@ import site from "../src/_data/site.js";
 const expected = new Map([
   ["Apple Podcasts", "https://podcasts.apple.com/us/podcast/another-thing/id1844244418"],
   ["Spotify", "https://open.spotify.com/show/7FJA3cHPujeBoQV8WSoPdB"],
+  ["Overcast", "https://overcast.fm/itunes1844244418"],
   ["Pocket Casts", "https://pocketcasts.com/podcast/another-thing/3d748f00-8562-013e-dd82-02e76e4f8b0f"],
 ]);
 
@@ -34,5 +35,6 @@ test("subscribe cards and every footer use the verified directory links", () => 
     assert.doesNotMatch(page.content, /podcasts\.apple\.com\/us\/podcast\/another-thing\/id1849923890/);
     assert.doesNotMatch(page.content, /open\.spotify\.com\/show\/4xWUS5KWelgIkKJoogERDL/);
     assert.doesNotMatch(page.content, /pca\.st\/itunes\/1849923890/);
+    assert.doesNotMatch(page.content, /overcast\.fm\/itunes1849923890/);
   }
 });

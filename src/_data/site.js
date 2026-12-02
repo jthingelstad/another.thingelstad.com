@@ -33,7 +33,7 @@ export default {
     },
     {
       name: "Overcast",
-      url: "https://overcast.fm/itunes1849923890",
+      url: "https://overcast.fm/itunes1844244418",
     },
     {
       name: "Pocket Casts",

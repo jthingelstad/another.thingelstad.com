@@ -159,6 +159,29 @@ main { display: block; }
 .dots i:nth-child(2) { opacity: 0.55; }
 .dots i:nth-child(3) { background: var(--accent-text); opacity: 1; }
 
+/* ----- The skip link ---------------------------------------------------- */
+/* The first thing in <body>, ahead of the strip: off screen until the
+   keyboard reaches it, so the design is unchanged for everyone else. The
+   same pattern as Thingy's (thingy-base.css). White on --accent is 6.8:1. */
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: var(--space-4);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: var(--jt-size-ui);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: var(--space-2);
+}
+
 /* ----- The sites strip -------------------------------------------------- */
 /* The same strip opens every one of Jamie's sites, so its values come from
    the shared contract (thingelstad.com/AGENTS.md, "The sites strip"), not

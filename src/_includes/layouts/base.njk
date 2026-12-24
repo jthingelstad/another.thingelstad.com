@@ -44,6 +44,9 @@
     <link rel="stylesheet" href="/assets/css/main.css">
   </head>
   <body class="{{ bodyClass }}">
+    {#- The first stop for the keyboard, ahead of the strip and the header:
+        off screen until it has focus (main.css, "The skip link"). #}
+    <a class="skip-link" href="#main">Skip to content</a>
     {% include "partials/sites-strip.njk" %}
     {% include "partials/header.njk" %}
     {#- mainClass lets a page make <main> a microformat root (the home page's

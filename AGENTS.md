@@ -117,8 +117,10 @@ Other micro.blog-era URLs that Google still knows (micro.blog's `/transcripts/YY
 ## The sites strip
 
 Every page on the base layout opens with the sites strip
-(`src/_includes/partials/sites-strip.njk`, included first in `<body>` by
-`layouts/base.njk`, above the site header). It is the same strip as on the blog,
+(`src/_includes/partials/sites-strip.njk`, included in `<body>` by
+`layouts/base.njk`, above the site header; only the skip link comes before it:
+`<a class="skip-link" href="#main">Skip to content</a>`, off screen until the
+keyboard focuses it, as on Thingy; `test/skip-link.test.js`). It is the same strip as on the blog,
 Weekly Thing, Thingy and Things I've built, so its markup, class names, colours
 and sizes are the shared contract in `thingelstad.com/AGENTS.md` ("The sites
 strip"), not this site's palette; only the inner width and side padding follow

@@ -6,7 +6,7 @@ import Eleventy from "@11ty/eleventy";
 import { parseFile } from "music-metadata";
 import { viewerRequestCode, FILES } from "../infra/viewer-request.mjs";
 import { certificate, site, delivery } from "../infra/templates.mjs";
-import { cacheControlFor, contentTypeFor, enclosuresOf, isAudio } from "../scripts/publish-plan.mjs";
+import { cacheControlFor, contentTypeFor, enclosuresOf, isAudio, isMissing } from "../scripts/publish-plan.mjs";
 import loadEpisodes from "../lib/loadEpisodes.js";
 import siteData from "../src/_data/site.js";
 
@@ -122,4 +122,20 @@ test("the committed templates are what infra/templates.mjs writes", async () => 
     const committed = JSON.parse(await readFile(new URL(`../infra/generated/${name}.json`, import.meta.url), "utf8"));
     assert.deepEqual(committed, body, `run npm run infra:generate (${name})`);
   }
+});
+
+// The deploy's enclosure check (scripts/deploy-aws.mjs) reads only a 404 as "not in the audio bucket".
+test("only a 404 from S3 means the object is missing", () => {
+  assert.equal(isMissing({ name: "NotFound", $metadata: { httpStatusCode: 404 } }), true);
+  assert.equal(isMissing({ name: "NoSuchKey" }), true);
+  assert.equal(isMissing({ name: "UnknownError", $metadata: { httpStatusCode: 404 } }), true);
+  for (const other of [
+    { name: "AccessDenied", $metadata: { httpStatusCode: 403 } },
+    { name: "Forbidden", $metadata: { httpStatusCode: 403 } },
+    { name: "SlowDown", $metadata: { httpStatusCode: 503 } },
+    { name: "CredentialsProviderError" },
+    { name: "TimeoutError" },
+    new Error("getaddrinfo ENOTFOUND"),
+    undefined,
+  ]) assert.equal(isMissing(other), false, other?.name);
 });

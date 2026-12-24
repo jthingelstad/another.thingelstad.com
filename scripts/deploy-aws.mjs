@@ -24,7 +24,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
-import { enclosuresOf, publishPlan } from './publish-plan.mjs';
+import { enclosuresOf, isMissing, publishPlan } from './publish-plan.mjs';
 import { staleKeys, syncRedirectsIfChanged } from './redirect-record.mjs';
 import site from '../src/_data/site.js';
 import { announceEpisode, publicCatalog } from './arrival.mjs';
@@ -77,7 +77,11 @@ for (const enclosure of enclosures) {
     missing.push(`${enclosure.url} is not an /uploads/ URL with a length`);
     continue;
   }
-  const head = await s3.send(new HeadObjectCommand({ Bucket: audioBucket, Key: enclosure.key })).catch(() => null);
+  // Only a 404 means the audio is missing; any other failure (access, throttling, network) is thrown as itself.
+  const head = await s3.send(new HeadObjectCommand({ Bucket: audioBucket, Key: enclosure.key })).catch((error) => {
+    if (isMissing(error)) return null;
+    throw error;
+  });
   if (!head) missing.push(`${enclosure.key} is not in the audio bucket`);
   else if (head.ContentLength !== enclosure.length || head.ContentType !== 'audio/mpeg')
     missing.push(`${enclosure.key} is ${head.ContentLength} bytes of ${head.ContentType}; the feed says ${enclosure.length}`);

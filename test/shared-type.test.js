@@ -63,7 +63,7 @@ test("main.css names faces by role and takes them from the shared tokens", () =>
     "--weight-heading": "var(--jt-weight-heading)",
   };
   for (const [name, value] of Object.entries(roles)) {
-    assert.match(css, new RegExp(`${name}:\\s*${value.replace(/[()]/g, "\\$&")};`), name);
+    assert.match(css, new RegExp(`${name}:\\s*${value.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")};`), name);
   }
   assert.match(css, /--container:\s*var\(--jt-frame\);/, "the frame is every site's 1120px");
   assert.match(css, /body \{[^}]*font-size:\s*var\(--jt-size-base\);/, "body is the blog's 19px");

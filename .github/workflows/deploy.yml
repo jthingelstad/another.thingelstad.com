@@ -8,7 +8,7 @@ name: Deploy
 # A pull request runs the build job only: install, tests, build. It never
 # deploys. The deploy job is skipped for it (see its `if`), and that job is the
 # only place with id-token: write, AWS credentials, the S3 and CloudFront
-# publish, the IndexNow ping and the arrival receipt. The delivery role's trust
+# publish and the IndexNow ping. The delivery role's trust
 # also names refs/heads/main alone, so a pull request's token could not assume
 # it even if the job ran.
 on:
@@ -88,5 +88,3 @@ jobs:
 
       - name: Publish to S3 and CloudFront
         run: npm run deploy:aws
-        env:
-          SYNC_RECEIVED_BUS: ${{ vars.SYNC_RECEIVED_BUS }}

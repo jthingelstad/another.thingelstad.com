@@ -258,9 +258,10 @@ a test fails when the committed JSON is stale) and deployed **from this Mac as t
 identity** with `npm run infra -- certificate|site|delivery` (`--plan` prints the change set and
 stops). `infra/deployment.json` records their names, tags and outputs.
 
-- `another-certificate`: the ACM certificate, validated by a CNAME at Namecheap. DNS is Jamie's to edit.
-  Keep the validation record: renewal needs it. The `another` record is a CNAME to the distribution's
-  `cloudfront.net` name. As for Weekly Thing, ACM checks CAA along the CNAME chain, and github.io's CAA
+- `another-certificate`: the ACM certificate, validated by a CNAME. That record and the `another` record
+  (a CNAME to the distribution's `cloudfront.net` name) are code in the Route 53 zone stack,
+  `projects-sysadmin/config/dns-thingelstad-com-stack.yaml` (the zone left Namecheap; never edit a
+  record by hand). Keep the validation record: renewal needs it. As for Weekly Thing, ACM checks CAA along the CNAME chain, and github.io's CAA
   refuses Amazon, so `another` pointed at GitHub's A records while the certificate validated.
 - `another-site`: two private, versioned buckets behind one CloudFront distribution with origin access
   control. The **site bucket** holds the build (old versions kept 90 days). The **audio bucket** holds

@@ -2,7 +2,7 @@
 // it with a stand-in for the key value store. It runs on the site's pages, not on the audio
 // (/uploads/*.mp3 has its own behaviour, infra/templates.mjs).
 //
-// Redirects are real 301s. Their map is the build's _redirects.json (src/redirects-map.njk), copied
+// Redirects are real 301s. Their map is the build's _redirects.json (src/redirects-map.11ty.js), copied
 // into the distribution's key value store by each deploy, so a redirect added to the build needs no
 // infrastructure change. It holds two kinds of path, both looked up exactly as requested:
 //

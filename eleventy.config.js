@@ -27,6 +27,26 @@ function xmlEscape(input) {
     .replace(/'/g, "&apos;");
 }
 
+// The date a reader sees, in Jamie's time zone: an episode published at 8:30pm Central on December 20
+// reads "December 20", though that instant is already December 21 in UTC. Only the shown date is
+// Central. The permalink and guid stay on the UTC date (lib/loadEpisodes.js; WT Builder's guid agrees),
+// and isoDate and rfc822Date stay UTC instants.
+export const DISPLAY_ZONE = "America/Chicago";
+
+export function readableDate(value, format = "LLLL d, yyyy") {
+  return toDateTime(value).setZone(DISPLAY_ZONE).toFormat(format);
+}
+
+// "11 min" / "1 hr 15 min". The whole time is rounded to minutes first, so 59.5 minutes is "1 hr",
+// never "60 min", and 1:59:30 is "2 hr", never "1 hr 60 min".
+export function friendlyDuration(seconds) {
+  const minutes = Math.round(Math.max(0, Number(seconds) || 0) / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h > 0) return m > 0 ? `${h} hr ${m} min` : `${h} hr`;
+  return `${m} min`;
+}
+
 export default function (eleventyConfig) {
   // Static assets
   eleventyConfig.addPassthroughCopy("src/assets");
@@ -53,9 +73,7 @@ export default function (eleventyConfig) {
     createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 10),
   );
 
-  eleventyConfig.addFilter("readableDate", (value, format = "LLLL d, yyyy") => {
-    return toDateTime(value).toFormat(format);
-  });
+  eleventyConfig.addFilter("readableDate", readableDate);
 
   eleventyConfig.addFilter("isoDate", (value) => {
     return toDateTime(value).toISO();
@@ -104,13 +122,7 @@ export default function (eleventyConfig) {
     return `${pad(h)}:${pad(m)}:${pad(s)}`;
   });
 
-  eleventyConfig.addFilter("friendlyDuration", (seconds) => {
-    const total = Math.max(0, Math.round(Number(seconds) || 0));
-    const h = Math.floor(total / 3600);
-    const m = Math.round((total % 3600) / 60);
-    if (h > 0) return m > 0 ? `${h} hr ${m} min` : `${h} hr`;
-    return `${m} min`;
-  });
+  eleventyConfig.addFilter("friendlyDuration", friendlyDuration);
 
   // --- Text filters -------------------------------------------------------
 

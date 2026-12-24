@@ -221,7 +221,7 @@ the sites"):
 
 ## Search
 
-Pagefind indexes only elements marked `data-pagefind-body`, and the one such element is the episode `<article>` in `src/_includes/layouts/episode.njk` (transcripts render inside it, under `#transcript`, so they are indexed with their episode). The search page (`src/search.njk`, `/search/`) loads and wires up the Pagefind UI; the archive page does not. The search index is built after Eleventy in `npm run build`.
+Pagefind indexes only elements marked `data-pagefind-body`, and the one such element is the episode `<article>` in `src/_includes/layouts/episode.njk` (transcripts render inside it, under `#transcript`, so they are indexed with their episode). The search page (`src/search.njk`, `/search/`) loads the Pagefind UI and `assets/js/search.js` wires it up (a file, because the Content-Security-Policy allows no inline script); the archive page does not. The search index is built after Eleventy in `npm run build`.
 
 ## Share cards
 

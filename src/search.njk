@@ -16,17 +16,4 @@ description: Search every episode and transcript of Another Thing.
 
 <link rel="stylesheet" href="/pagefind/pagefind-ui.css">
 <script src="/pagefind/pagefind-ui.js"></script>
-<script>
-  window.addEventListener("DOMContentLoaded", () => {
-    if (typeof PagefindUI !== "undefined") {
-      new PagefindUI({
-        element: "#search",
-        showSubResults: true,
-        resetStyles: false,
-        showImages: false,
-        placeholder: "Search episodes and transcripts",
-        autofocus: true,
-      });
-    }
-  });
-</script>
+<script src="/assets/js/search.js"></script>

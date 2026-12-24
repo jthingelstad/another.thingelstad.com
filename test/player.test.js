@@ -105,3 +105,16 @@ test("every player is a named group", async () => {
     assert.deepEqual(figures, ['<figure class="player" data-player role="group" aria-label="Episode player">'], page.url);
   }
 });
+
+test("a play the browser refuses leaves the button on Play and throws nothing", async () => {
+  const { audio, toggle } = player();
+  const refused = [];
+  const onRefused = (error) => refused.push(error);
+  process.on("unhandledRejection", onRefused);
+  audio.play = () => Promise.reject(new Error("NotAllowedError"));
+  toggle.click();
+  await new Promise((resolve) => setImmediate(resolve));
+  process.off("unhandledRejection", onRefused);
+  assert.deepEqual(refused, []);
+  assert.equal(toggle.getAttribute("aria-label"), "Play episode");
+});

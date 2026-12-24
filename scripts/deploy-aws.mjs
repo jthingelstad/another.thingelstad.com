@@ -4,7 +4,7 @@
 // bucket already (WT Builder's send, or scripts/put-audio.mjs), and a feed whose enclosures are not
 // all there, at the length the feed promises, is not published.
 //
-// CI runs it as the delivery role after the browser tests pass (.github/workflows/deploy.yml); it also
+// CI runs it as the delivery role after the tests and the build pass (.github/workflows/deploy.yml); it also
 // runs from this Mac as the cloud-engineer identity. Either way it refuses to publish when the site
 // stack's live template differs from infra/generated/site.json: infrastructure changes go out first,
 // on their own (`npm run infra -- site`).

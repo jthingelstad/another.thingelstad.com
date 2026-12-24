@@ -1,6 +1,7 @@
 version: 2
-# Dependabot updates are PR-only. Dependency updates are handled directly on
-# main by the weekly maintenance process; vulnerability alerts remain enabled.
+# Dependabot opens no version-update pull requests (open-pull-requests-limit: 0).
+# Dependency updates are handled directly on main by the weekly maintenance
+# process; vulnerability alerts remain enabled.
 updates:
   - package-ecosystem: npm
     directory: "/"

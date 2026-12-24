@@ -37,7 +37,7 @@ test("everything that reaches AWS or the outside world is in the deploy job", ()
   assert.doesNotMatch(workflow, /pull_request_target/, "pull_request_target would hand a fork's code the base repo's token");
 });
 
-test("a pull request has its own concurrency group and cannot displace a deploy", () => {
-  assert.ok(head.includes("group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'deploy' }}"));
+test("only a run on main joins the deploy queue, so nothing else can displace a deploy", () => {
+  assert.ok(head.includes("group: ${{ github.ref == 'refs/heads/main' && 'deploy' || github.ref }}"));
   assert.ok(head.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}"));
 });

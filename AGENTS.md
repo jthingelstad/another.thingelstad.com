@@ -66,12 +66,12 @@ exports as its namespace, so `src/_data/edited.js` only re-exports `lib/edited.j
 
 ## Custom filters (defined in `eleventy.config.js`)
 
-- `readableDate(fmt?)` — luxon, default `"LLLL d, yyyy"`
+- `readableDate(fmt?)` — luxon, default `"LLLL d, yyyy"`, in America/Chicago: the date a reader sees is Jamie's, while the permalink, guid and the feeds' dates stay UTC
 - `isoDate`, `rfc822Date` — luxon-formatted for RSS
 - `latestDate` — the newest of several dates as a UTC instant, for the sitemap's `<lastmod>`
 - `hms` — `H:MM:SS` / `MM:SS` from seconds (the player's total time)
 - `hmsLong` — always `HH:MM:SS` from seconds (RSS `itunes:duration` in `podcast.xml.njk`)
-- `friendlyDuration` — `"11 min"` / `"1 hr 15 min"` from seconds
+- `friendlyDuration` — `"11 min"` / `"1 hr 15 min"` from seconds, rounded to whole minutes before the hours are taken
 - `xmlEscape`, `cdata` — XML output safety
 - `renderMarkdown` — markdown-it (html + linkify + typographer)
 - `paragraphs` — splits plain-text transcripts on blank lines, wraps in `<p>`

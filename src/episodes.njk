@@ -5,8 +5,10 @@ pagination:
   size: 1
   alias: episode
 permalink: "{{ episode.permalink }}"
+# safe: these are data, not HTML. layouts/base.njk escapes them where it prints
+# them, and escaping here as well would turn an apostrophe into &amp;#39;.
 eleventyComputed:
-  title: "{{ episode.title }}"
-  description: "{{ episode.summary }}"
+  title: "{{ episode.title | safe }}"
+  description: "{{ episode.summary | safe }}"
   ogImage: "{{ episode.coverImage or site.coverImage }}"
 ---

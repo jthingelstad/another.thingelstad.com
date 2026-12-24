@@ -6,7 +6,8 @@ pagination:
 permalink: "{{ episode.llmPermalink }}"
 eleventyExcludeFromCollections: true
 ---
-# {{ episode.title }}
+{#- Plain text, not HTML: nothing here is escaped. -#}
+# {{ episode.title | safe }}
 
 - Episode: {{ episode.number }}
 - URL: {{ site.url }}{{ episode.permalink }}
@@ -16,7 +17,7 @@ eleventyExcludeFromCollections: true
 
 ## Summary
 
-{{ episode.summary }}
+{{ episode.summary | safe }}
 
 ## Show notes
 

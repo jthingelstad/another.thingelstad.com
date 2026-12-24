@@ -47,7 +47,9 @@
     }
 
     toggleBtn.addEventListener("click", () => {
-      if (audio.paused) audio.play();
+      // A play the browser refuses or that is paused before it starts rejects;
+      // the button already follows the audio's own play and pause events.
+      if (audio.paused) audio.play()?.catch(() => setPlaying(false));
       else audio.pause();
     });
 

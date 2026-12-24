@@ -18,6 +18,12 @@
 // index.html and "/archive" is sent to the slash form. A path whose last segment has a dot is a file
 // and passes through, and so do the extensionless files the build writes (FILES, which a test keeps
 // equal to the build: there are none today).
+//
+// A path that opens with more than one slash (or a backslash, which browsers read as one) is sent to
+// its one-slash form before anything else: "//example.com/x" plus the slash rule would otherwise
+// answer "Location: //example.com/x/", which a browser reads as another host. A CORS preflight
+// (OPTIONS) is answered here with a 204: S3 behind origin access control refuses it, and the 404 page
+// that came back failed the preflight the response headers policy otherwise allows.
 export const FILES = [];
 
 export const viewerRequestCode = `import cf from 'cloudfront';
@@ -43,6 +49,25 @@ function moved(target, querystring) {
   return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: location } } };
 }
 
+function local(uri) {
+  var i = 0;
+  while (i < uri.length && (uri.charAt(i) === '/' || uri.charCodeAt(i) === 92)) i++;
+  return '/' + uri.slice(i);
+}
+
+function preflight() {
+  return {
+    statusCode: 204,
+    statusDescription: 'No Content',
+    headers: {
+      'access-control-allow-origin': { value: '*' },
+      'access-control-allow-methods': { value: 'GET, HEAD' },
+      'access-control-allow-headers': { value: '*' },
+      'access-control-max-age': { value: '86400' },
+    },
+  };
+}
+
 async function lookup(key) {
   try {
     return await redirects.get(key);
@@ -53,7 +78,10 @@ async function lookup(key) {
 
 async function handler(event) {
   var request = event.request;
+  if (request.method === 'OPTIONS') return preflight();
   var uri = request.uri;
+  var clean = local(uri);
+  if (clean !== uri) return moved(clean, request.querystring);
   if (files[uri]) return request;
   var bare = !uri.endsWith('/') && !uri.split('/').pop().includes('.');
   if (uri !== '/' && (bare || uri.endsWith('/') || uri.endsWith('.html'))) {

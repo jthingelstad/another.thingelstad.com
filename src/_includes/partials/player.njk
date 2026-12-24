@@ -1,4 +1,6 @@
-<figure class="player" data-player>
+{#- player.js makes the figure focusable for its keyboard shortcuts, so it
+    needs a role and a name of its own for a screen reader to announce. -#}
+<figure class="player" data-player role="group" aria-label="Episode player">
   <div class="player__art">
     <img
       src="{{ episode.coverImage or site.coverImage }}"

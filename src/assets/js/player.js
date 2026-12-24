@@ -111,10 +111,15 @@
       });
     }
 
-    // Keyboard: space toggles, left/right skip 15s, when player is focused
+    // Keyboard: space toggles, left/right skip 15s, when player is focused.
+    // The scrub bar keeps its own keys. Space on a button (or a link) is left
+    // to that control, so it presses the skip or speed button it is on instead
+    // of toggling play; on the play button the browser's own click toggles.
     root.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT") return;
+      const tag = e.target.tagName;
+      if (tag === "INPUT") return;
       if (e.code === "Space") {
+        if (tag === "BUTTON" || tag === "A") return;
         e.preventDefault();
         toggleBtn.click();
       } else if (e.code === "ArrowLeft") {

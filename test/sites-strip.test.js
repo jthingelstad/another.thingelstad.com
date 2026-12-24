@@ -40,11 +40,16 @@ function itemsOf(strip) {
 
 const pages = await buildPages();
 
-test("every HTML page opens its body with the sites strip", () => {
+test("every HTML page opens its body with the skip link, then the sites strip", () => {
   assert.ok(pages.length > 0);
   for (const page of pages) {
     const body = page.content.match(/<body[^>]*>\s*([\s\S]*)/)?.[1] ?? "";
-    assert.match(body, /^<nav class="sites-strip" aria-label="Jamie Thingelstad">/, `${page.url} does not open with the strip`);
+    // Only the skip link (test/skip-link.test.js) comes before the strip.
+    assert.match(
+      body,
+      /^<a class="skip-link" href="#main">Skip to content<\/a>\s*<nav class="sites-strip" aria-label="Jamie Thingelstad">/,
+      `${page.url} does not open with the skip link and the strip`,
+    );
     assert.equal(page.content.match(/class="sites-strip"/g).length, 1, `${page.url} has more than one strip`);
   }
 });

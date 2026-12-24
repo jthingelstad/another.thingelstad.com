@@ -176,7 +176,7 @@ test("every page keeps to the Content-Security-Policy the distribution sends", a
   assert.ok(pages.length >= 7);
   for (const page of pages) {
     const html = page.content;
-    for (const [, attributes, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    for (const [, attributes, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
       const data = /type="application\/(ld\+)?json"/.test(attributes);
       assert.ok(data || /\bsrc=/.test(attributes) || !body.trim(), `${page.url} has an inline script`);
       const src = attributes.match(/\bsrc="([^"]+)"/);

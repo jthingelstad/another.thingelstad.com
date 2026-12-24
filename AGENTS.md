@@ -263,7 +263,10 @@ stops). `infra/deployment.json` records their names, tags and outputs.
   control. The **site bucket** holds the build (old versions kept 90 days). The **audio bucket** holds
   the episode MP3s (old versions kept a year), served by the `/uploads/*.mp3` behaviour at the URLs every
   subscriber's client holds, uncompressed, with byte ranges as podcast clients ask. AWS's
-  CachingOptimized policy (no query string in the key); security headers plus
+  CachingOptimized policy (no query string in the key); security headers, a Content-Security-Policy
+  (`CONTENT_SECURITY_POLICY` in `infra/templates.mjs`: the site's own files, Tinylytics, Jamie's photo
+  from micro.blog, no inline script or style; a new outside host or an inline script needs the policy
+  changed and the stack deployed first, and `test/aws-hosting.test.js` fails until then) plus
   `Access-Control-Allow-Origin: *` as Pages sent (for an `Origin` request, which is when a browser
   reads it), with `Content-Range` exposed for web players; 403/404 serve `/404.html`; no CloudWatch alarm (the 5xx alarm was retired 2026-11-03); access logs to the CloudWatch log group `/another/web-access`, kept
   24 months (731 days), with no client IP or query string (the other sites' shape). The alias and

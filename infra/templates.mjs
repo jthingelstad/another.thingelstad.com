@@ -27,6 +27,24 @@ const custom = (a, b) => ({ 'Fn::If': ['CustomDomain', a, b] });
 // one cached copy; it honours the Cache-Control each object is uploaded with.
 const CACHING_OPTIMIZED = '658327ea-f89d-4fab-a63d-7e88639e58f6';
 
+// The Content-Security-Policy every response carries. The site is its own files plus three outside
+// things: Tinylytics (its script, the widget scripts that script loads, and its counts), Jamie's photo
+// from micro.blog, and the data: icons in Pagefind's CSS. Pagefind's search runs WebAssembly. No page
+// has an inline script or style, and test/aws-hosting.test.js fails the build that adds one.
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' https://tinylytics.app 'wasm-unsafe-eval'",
+  "style-src 'self'",
+  "img-src 'self' data: https://avatars.micro.blog",
+  "media-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self' https://tinylytics.app",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join('; ');
+
 const template = (Description, Resources, Outputs, extra = {}) => ({
   AWSTemplateFormatVersion: '2010-09-09',
   Description,
@@ -153,6 +171,7 @@ export const site = template(
             OriginOverride: true
           },
           SecurityHeadersConfig: {
+            ContentSecurityPolicy: { ContentSecurityPolicy: CONTENT_SECURITY_POLICY, Override: true },
             ContentTypeOptions: { Override: true },
             FrameOptions: { FrameOption: 'SAMEORIGIN', Override: true },
             ReferrerPolicy: { ReferrerPolicy: 'strict-origin-when-cross-origin', Override: true },

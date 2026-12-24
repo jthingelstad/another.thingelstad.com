@@ -298,7 +298,9 @@ served `/2025/10/05/how-do-you-start-a` as the page itself; here it is a 301 to 
 deploy copies it into the distribution's CloudFront key value store, and the viewer-request function
 (`infra/viewer-request.mjs`) answers those paths with a 301 that keeps the query string, placed before
 the target's `#transcript`. The same function sends a bare directory path to its slash form and serves
-`index.html` for directory URLs; the extensionless files it passes through are its `FILES` (none today).
+`index.html` for directory URLs; the extensionless files it passes through are its `FILES` (none today). A path with extra
+leading slashes goes to its one-slash form first, so no redirect can leave the site, and a CORS preflight
+(`OPTIONS`) is answered there with a 204, since S3 would refuse it.
 `test/aws-hosting.test.js` keeps the map equal to what the build writes. The stub pages, written for
 Pages, are never reached on CloudFront.
 

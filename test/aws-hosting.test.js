@@ -5,7 +5,7 @@ import test from "node:test";
 import Eleventy from "@11ty/eleventy";
 import { parseFile } from "music-metadata";
 import { viewerRequestCode, FILES } from "../infra/viewer-request.mjs";
-import { certificate, site, delivery } from "../infra/templates.mjs";
+import { certificate, site, delivery, CONTENT_SECURITY_POLICY } from "../infra/templates.mjs";
 import { cacheControlFor, contentTypeFor, enclosuresOf, isAudio, isMissing } from "../scripts/publish-plan.mjs";
 import loadEpisodes from "../lib/loadEpisodes.js";
 import siteData from "../src/_data/site.js";
@@ -161,4 +161,34 @@ test("only a 404 from S3 means the object is missing", () => {
     new Error("getaddrinfo ENOTFOUND"),
     undefined,
   ]) assert.equal(isMissing(other), false, other?.name);
+});
+
+test("every page keeps to the Content-Security-Policy the distribution sends", async () => {
+  const headers = site.Resources.Headers.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig;
+  assert.deepEqual(headers.ContentSecurityPolicy, { ContentSecurityPolicy: CONTENT_SECURITY_POLICY, Override: true });
+  assert.doesNotMatch(CONTENT_SECURITY_POLICY, /'unsafe-inline'|'unsafe-eval'|\*/);
+  const allowed = {
+    script: ["https://tinylytics.app/"],
+    img: ["https://avatars.micro.blog/", "data:"],
+  };
+  const outside = (url, kind) => /^(https?:)?\/\/|^data:/.test(url) && !(allowed[kind] || []).some((prefix) => url.startsWith(prefix));
+  const pages = (await new Eleventy("src", "_site", { quietMode: true }).toJSON()).filter((page) => page.url && /\.html$|\/$/.test(page.url));
+  assert.ok(pages.length >= 7);
+  for (const page of pages) {
+    const html = page.content;
+    for (const [, attributes, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      const data = /type="application\/(ld\+)?json"/.test(attributes);
+      assert.ok(data || /\bsrc=/.test(attributes) || !body.trim(), `${page.url} has an inline script`);
+      const src = attributes.match(/\bsrc="([^"]+)"/);
+      if (src) assert.ok(!outside(src[1], "script"), `${page.url} loads a script from ${src[1]}`);
+    }
+    assert.doesNotMatch(html, /<style\b/, `${page.url} has an inline <style>`);
+    assert.doesNotMatch(html, /<[^>]+\sstyle=/, `${page.url} has a style attribute`);
+    assert.doesNotMatch(html, /<[^>]+\son[a-z]+="/, `${page.url} has an inline event handler`);
+    assert.doesNotMatch(html, /<(iframe|object|embed|base)\b/, `${page.url} has a frame, object or base element`);
+    for (const [, src] of html.matchAll(/<img\b[^>]*?\bsrc="([^"]+)"/g)) assert.ok(!outside(src, "img"), `${page.url} loads an image from ${src}`);
+    for (const [, src] of html.matchAll(/<(?:audio|source|video)\b[^>]*?\bsrc="([^"]+)"/g)) assert.ok(!outside(src, "media"), `${page.url} loads media from ${src}`);
+    for (const [, href] of html.matchAll(/<link\b[^>]*rel="(?:stylesheet|preload)"[^>]*href="([^"]+)"/g)) assert.ok(!outside(href, "style"), `${page.url} loads ${href}`);
+    for (const [, action] of html.matchAll(/<form\b[^>]*?\baction="([^"]+)"/g)) assert.ok(!outside(action, "form"), `${page.url} posts a form to ${action}`);
+  }
 });

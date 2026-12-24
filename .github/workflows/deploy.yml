@@ -5,17 +5,27 @@ name: Deploy
 # CloudFront on 2026-10-26. The episode audio is not in the build: it is in its
 # own bucket already, and the deploy checks that every enclosure is there.
 
+# A pull request runs the build job only: install, tests, build. It never
+# deploys. The deploy job is skipped for it (see its `if`), and that job is the
+# only place with id-token: write, AWS credentials, the S3 and CloudFront
+# publish, the IndexNow ping and the arrival receipt. The delivery role's trust
+# also names refs/heads/main alone, so a pull request's token could not assume
+# it even if the job ran.
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Deploys from main queue behind one another and are never cancelled. A pull
+# request gets a group of its own, so its runs neither wait in the deploy queue
+# nor displace a deploy waiting there, and a new push to it replaces its older run.
 concurrency:
-  group: deploy
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -37,7 +47,9 @@ jobs:
         continue-on-error: true
       - run: npm test
       - run: npm run build
+      # Only a run that may deploy keeps its build; a pull request's is thrown away.
       - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
         with:
           name: site
           path: _site
@@ -47,7 +59,8 @@ jobs:
   # value store, the cache cleared, then the result read back through the distribution.
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    # main only, and never for a pull request, whatever its branch is called.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

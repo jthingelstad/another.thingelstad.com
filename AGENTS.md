@@ -241,7 +241,9 @@ No activity, subscriber, transcript or body enters the receipt.
 
 The GitHub Actions workflow at `.github/workflows/deploy.yml` runs `npm ci`, `npm test` and
 `npm run build`, then its `deploy` job publishes the tested build to S3 behind CloudFront
-(`npm run deploy:aws`, as the delivery role; `main` only).
+(`npm run deploy:aws`, as the delivery role; `main` only). A pull request runs the first job alone
+(tests and build, in a concurrency group of its own) and never the `deploy` job; `test/workflow.test.js`
+pins that.
 
 The site moved from GitHub Pages on 2026-10-26 (Jamie: "Approved: move another.thingelstad.com to S3
 and CloudFront with real 301 redirects, Pages kept until DNS cutover"). Both deployed until the

@@ -73,6 +73,11 @@ export function publishPlan(root) {
     });
 }
 
+// Whether an S3 error says the object is not there (HeadObject's NotFound, a 404), as opposed to a
+// refusal, a throttle or a network failure, which say nothing about the object and must not be read
+// as "missing".
+export const isMissing = (error) => error?.name === 'NotFound' || error?.name === 'NoSuchKey' || error?.$metadata?.httpStatusCode === 404;
+
 // The enclosures a built feed names, as audio bucket keys with the length the feed promises.
 export function enclosuresOf(feedXml, siteUrl) {
   return [...feedXml.matchAll(/<enclosure url="([^"]+)"(?: length="(\d+)")?/g)].map(([, url, length]) => ({

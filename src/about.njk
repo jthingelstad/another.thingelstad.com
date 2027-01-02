@@ -13,15 +13,15 @@ description: About Another Thing and Jamie Thingelstad.
   <div class="prose">
     <p>{{ site.description }}</p>
 
-    <p>This is the third project in a small family. The first is my <a href="https://www.thingelstad.com/?ref=another-about">blog</a>, which I have been writing for over twenty years. The second is the <a href="https://weekly.thingelstad.com/?ref=another-about">Weekly Thing</a>, a newsletter I have been publishing since 2017. Another Thing is the audio counterpart, and the format I am still figuring out.</p>
+    <p>I've written my <a href="https://www.thingelstad.com/?ref=another-about">blog</a> for more than twenty years, and the <a href="https://weekly.thingelstad.com/?ref=another-about">Weekly Thing</a> since 2017. Another Thing is my podcast, and I'm still figuring it out.</p>
 
     <h2>About Jamie</h2>
-    <p>Jamie Thingelstad is the host. He works in technology and has spent a long time writing on the web.</p>
+    <p>I'm Jamie Thingelstad. I work in technology, and I've been writing on the web for a long time.</p>
 
     <h2>How often do new episodes come out?</h2>
-    <p>There is no fixed schedule. New episodes show up when they show up. The best way to never miss one is to <a href="/subscribe/">subscribe</a>.</p>
+    <p>There's no schedule. <a href="/subscribe/">Subscribe</a> and you'll get the next one when it's ready.</p>
 
-    <h2>The family</h2>
+    <h2>Jamie's other sites</h2>
     <ul>
       {% for s in sites.sites %}{% if s.in_sites_strip and s.id != site.id %}
         <li><a href="{{ s.url }}?ref={{ site.id }}-about"><strong>{{ s.strip_label or s.name }}</strong></a>: {{ s.description }}</li>

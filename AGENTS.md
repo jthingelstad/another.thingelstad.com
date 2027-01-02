@@ -145,7 +145,7 @@ reported as skipped; run `npm run sites:check` locally).
 
 The footer has no list of sites: its "The family" column was removed on
 2026-10-21 because the strip carries every site. The home page's "More from
-Jamie" cards and the About page's "The family" list render from the same
+Jamie" cards and the About page's "Jamie's other sites" list render from the same
 `sites.json`: every `in_sites_strip` site except this one, in file order, as
 `strip_label` with its `description`. There is no hand-kept list in
 `src/_data/site.js` any more.

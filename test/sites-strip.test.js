@@ -166,7 +166,7 @@ test("the home and About family lists are every other strip site, tagged with a 
   );
   assert.doesNotMatch(home.content, /small family|two other/);
 
-  const list = about.content.match(/<h2>The family<\/h2>\s*<ul>[\s\S]*?<\/ul>/)?.[0] ?? "";
+  const list = about.content.match(/<h2>Jamie's other sites<\/h2>\s*<ul>[\s\S]*?<\/ul>/)?.[0] ?? "";
   assert.deepEqual(
     [...list.matchAll(/href="([^"]*)"/g)].map(([, href]) => href),
     otherSites.map((site) => `${site.url}?ref=another-about`),

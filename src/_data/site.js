@@ -4,9 +4,9 @@ export default {
   title: "Another Thing",
   tagline: "A podcast by Jamie Thingelstad",
   description:
-    "From the author of the Weekly Thing, Another Thing is where ideas grow into conversations: reflections on technology, creativity, and the things that make life interesting.",
+    "Jamie Thingelstad's podcast about technology, creativity, and the things that make life interesting.",
   shortDescription:
-    "A podcast by Jamie Thingelstad, exploring technology, creativity, and the things that make life interesting.",
+    "Jamie Thingelstad's podcast about technology, creativity, and the things that make life interesting.",
   url: "https://another.thingelstad.com",
   language: "en-us",
   author: {

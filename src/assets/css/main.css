@@ -528,7 +528,6 @@ main > section.hero { max-width: none; }
 
 /* ----- Family ----------------------------------------------------------- */
 
-.family__intro { color: var(--text-soft); margin-bottom: var(--space-5); }
 .family__list {
   list-style: none;
   padding: 0;
